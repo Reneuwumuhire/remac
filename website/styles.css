@@ -211,3 +211,9 @@ code {
   .reveal { opacity: 1; transform: none; transition: none; }
   html { scroll-behavior: auto; }
 }
+
+/* Download count + alt links */
+.hero-count { margin-top: 14px; font-size: 13.5px; color: var(--accent-2); font-weight: 600; }
+.dl-arm { margin-top: 16px; font-size: 14px; color: var(--fg-dim); }
+.dl-arm a { color: var(--accent-2); font-weight: 600; }
+.dl-count { margin-top: 12px; font-size: 14px; color: var(--accent-2); font-weight: 700; }

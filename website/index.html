@@ -9,19 +9,51 @@
       content="ReMac is a tiny, native macOS menubar app that reclaims disk space and RAM. A live memory dashboard, a disk map that shows where your space went, and one-click cleanup of caches & build artifacts. Private, open, no tracking."
     />
     <meta name="theme-color" content="#f4421e" />
+    <meta name="author" content="Rene Uwumuhire" />
+    <meta
+      name="keywords"
+      content="mac cleaner, free up disk space mac, free ram mac, macOS menubar app, disk space analyzer mac, CleanMyMac alternative, uninstall apps mac, node_modules cleaner, ReMac"
+    />
+    <link rel="canonical" href="https://reneuwumuhire.github.io/remac/" />
     <link rel="icon" type="image/png" href="assets/favicon.png" />
     <link rel="apple-touch-icon" href="assets/icon.png" />
 
-    <!-- Open Graph -->
+    <!-- Open Graph (absolute URLs for crawlers/social) -->
+    <meta property="og:site_name" content="ReMac" />
     <meta property="og:title" content="ReMac — reclaim your Mac's disk space & RAM" />
     <meta
       property="og:description"
       content="A tiny native macOS menubar app: memory dashboard, disk map, and one-click cleanup. Private, open, no tracking."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="assets/shot-memory.png" />
+    <meta property="og:image" content="https://reneuwumuhire.github.io/remac/assets/shot-memory.png" />
+    <meta property="og:image:alt" content="ReMac Memory dashboard" />
     <meta property="og:url" content="https://reneuwumuhire.github.io/remac/" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ReMac — reclaim your Mac's disk space & RAM" />
+    <meta
+      name="twitter:description"
+      content="A tiny native macOS menubar app: memory dashboard, disk map, and one-click cleanup. Private, open, no tracking."
+    />
+    <meta name="twitter:image" content="https://reneuwumuhire.github.io/remac/assets/shot-memory.png" />
+
+    <!-- Structured data: SoftwareApplication -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "ReMac",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "macOS 11+ (Big Sur to Tahoe)",
+        "description": "A tiny native macOS menubar app to reclaim disk space and RAM: live memory dashboard, disk map, and one-click cleanup of caches and build artifacts. Private, open, no tracking.",
+        "url": "https://reneuwumuhire.github.io/remac/",
+        "downloadUrl": "https://github.com/Reneuwumuhire/remac/releases/latest",
+        "softwareVersion": "1.0.0",
+        "author": { "@type": "Person", "name": "Rene Uwumuhire", "url": "https://github.com/Reneuwumuhire" },
+        "license": "https://opensource.org/licenses/MIT",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
 
     <link rel="stylesheet" href="styles.css" />
   </head>
@@ -56,14 +88,15 @@
           eating your disk — all without sending a single byte off your machine.
         </p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#download">
+          <a class="btn btn-primary" id="hero-dl" href="#download">
             Download for macOS
-            <span class="btn-sub">Apple Silicon · free</span>
+            <span class="btn-sub">Universal · works on all Macs</span>
           </a>
           <a class="btn btn-ghost" href="https://github.com/Reneuwumuhire/remac" target="_blank" rel="noopener">
             View source on GitHub
           </a>
         </div>
+        <p class="hero-count" id="hero-count" hidden></p>
         <ul class="trust-row">
           <li>🔒 No tracking, no accounts</li>
           <li>📡 Zero network calls</li>
@@ -77,10 +110,10 @@
 
     <!-- ===== TRUST STRIP ===== -->
     <section class="strip">
+      <div class="strip-item"><b id="stat-downloads">—</b><span>downloads</span></div>
       <div class="strip-item"><b>0</b><span>bytes sent online</span></div>
       <div class="strip-item"><b>3.6 MB</b><span>app size</span></div>
-      <div class="strip-item"><b>No password</b><span>to free RAM</span></div>
-      <div class="strip-item"><b>Recoverable</b><span>everything via Trash</span></div>
+      <div class="strip-item"><b>Free</b><span>&amp; open source</span></div>
     </section>
 
     <!-- ===== FEATURES ===== -->
@@ -258,13 +291,20 @@
       <div class="dl-card">
         <img src="assets/icon.png" alt="ReMac" class="dl-icon" />
         <h2>Get ReMac</h2>
-        <p>macOS 11+ · Apple Silicon · free &amp; open source</p>
+        <p>macOS 11 Big Sur → 26 Tahoe · Intel &amp; Apple Silicon · free &amp; open source</p>
         <a
           class="btn btn-primary btn-lg"
-          href="https://github.com/Reneuwumuhire/remac/releases/latest/download/ReMac_1.0.0_aarch64.dmg"
+          id="dl-universal"
+          href="https://github.com/Reneuwumuhire/remac/releases/latest/download/ReMac_1.0.0_universal.dmg"
         >
-          Download the .dmg
+          Download Universal .dmg
+          <span class="btn-sub">Intel + Apple Silicon</span>
         </a>
+        <p class="dl-arm">
+          On Apple Silicon and want a smaller file?
+          <a id="dl-arm-link" href="https://github.com/Reneuwumuhire/remac/releases/latest/download/ReMac_1.0.0_aarch64.dmg">Download the Apple Silicon build →</a>
+        </p>
+        <p class="dl-count" id="dl-count" hidden></p>
         <p class="dl-note">
           It's signed locally (not yet notarized), so on first launch right-click
           the app → <b>Open</b> → <b>Open</b>, or run

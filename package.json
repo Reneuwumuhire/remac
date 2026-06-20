@@ -5,9 +5,10 @@
   "author": "rene",
   "license": "MIT",
   "scripts": {
-    "build:native": "clang -O2 -arch arm64 -Wall -framework Foundation -o build/macmem native/macmem.m && chmod +x build/macmem && cp build/macmem src-tauri/macmem",
+    "build:native": "clang -O2 -arch arm64 -arch x86_64 -Wall -framework Foundation -o build/macmem native/macmem.m && chmod +x build/macmem && cp build/macmem src-tauri/macmem",
     "dev": "tauri dev",
     "build": "npm run build:native && tauri build",
+    "build:universal": "npm run build:native && tauri build --target universal-apple-darwin",
     "tauri": "tauri"
   },
   "devDependencies": {
