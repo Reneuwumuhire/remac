@@ -1,0 +1,16 @@
+{
+  "name": "remac",
+  "version": "1.0.0",
+  "description": "ReMac — reclaim your Mac's disk space and RAM (Tauri + Rust).",
+  "author": "rene",
+  "license": "MIT",
+  "scripts": {
+    "build:native": "clang -O2 -arch arm64 -Wall -framework Foundation -o build/macmem native/macmem.m && chmod +x build/macmem && cp build/macmem src-tauri/macmem",
+    "dev": "tauri dev",
+    "build": "npm run build:native && tauri build",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

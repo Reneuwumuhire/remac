@@ -1,0 +1,10 @@
+node_modules/
+dist/
+build/icon.iconset/
+build/icon_1024.png
+*.log
+.DS_Store
+
+# Rust / Tauri
+src-tauri/target/
+src-tauri/gen/schemas/

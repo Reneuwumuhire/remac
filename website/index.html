@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ReMac — reclaim your Mac's disk space & RAM</title>
+    <meta
+      name="description"
+      content="ReMac is a tiny, native macOS menubar app that reclaims disk space and RAM. A live memory dashboard, a disk map that shows where your space went, and one-click cleanup of caches & build artifacts. Private, open, no tracking."
+    />
+    <meta name="theme-color" content="#f4421e" />
+    <link rel="icon" type="image/png" href="assets/favicon.png" />
+    <link rel="apple-touch-icon" href="assets/icon.png" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="ReMac — reclaim your Mac's disk space & RAM" />
+    <meta
+      property="og:description"
+      content="A tiny native macOS menubar app: memory dashboard, disk map, and one-click cleanup. Private, open, no tracking."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="assets/shot-memory.png" />
+    <meta property="og:url" content="https://reneuwumuhire.github.io/remac/" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-orbs" aria-hidden="true"></div>
+
+    <!-- ===== NAV ===== -->
+    <header class="nav">
+      <a class="nav-brand" href="#top">
+        <img src="assets/icon.png" alt="ReMac" class="nav-logo" />
+        <span class="brand-word">Re<span>Mac</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQ</a>
+        <a class="nav-cta" href="#download">Download</a>
+      </nav>
+    </header>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <div class="pill">
+          <span class="dot"></span> Native · 3.6&nbsp;MB · Apple&nbsp;Silicon
+        </div>
+        <h1>Reclaim your Mac's<br /><span class="grad">space &amp; memory.</span></h1>
+        <p class="lede">
+          ReMac is a tiny menubar app that shows where your storage went, frees up
+          RAM with one click, and clears the caches and build artifacts quietly
+          eating your disk — all without sending a single byte off your machine.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#download">
+            Download for macOS
+            <span class="btn-sub">Apple Silicon · free</span>
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/Reneuwumuhire/remac" target="_blank" rel="noopener">
+            View source on GitHub
+          </a>
+        </div>
+        <ul class="trust-row">
+          <li>🔒 No tracking, no accounts</li>
+          <li>📡 Zero network calls</li>
+          <li>🗂️ Open source</li>
+        </ul>
+      </div>
+      <div class="hero-shot">
+        <img src="assets/shot-memory.png" alt="ReMac Memory dashboard" />
+      </div>
+    </section>
+
+    <!-- ===== TRUST STRIP ===== -->
+    <section class="strip">
+      <div class="strip-item"><b>0</b><span>bytes sent online</span></div>
+      <div class="strip-item"><b>3.6 MB</b><span>app size</span></div>
+      <div class="strip-item"><b>No password</b><span>to free RAM</span></div>
+      <div class="strip-item"><b>Recoverable</b><span>everything via Trash</span></div>
+    </section>
+
+    <!-- ===== FEATURES ===== -->
+    <section class="section" id="features">
+      <h2 class="section-title">Everything in one menubar drop-down</h2>
+      <p class="section-sub">Six focused tabs. No bloat, no upsells.</p>
+
+      <div class="cards">
+        <article class="card">
+          <div class="card-ic">🧠</div>
+          <h3>Memory</h3>
+          <p>
+            A live RAM dashboard — pressure donut, swap, and the apps eating the
+            most memory. <b>Free Up RAM</b> with one click (no password), or let it
+            auto-free when memory runs low.
+          </p>
+        </article>
+        <article class="card">
+          <div class="card-ic">🗺️</div>
+          <h3>Files — disk map</h3>
+          <p>
+            See exactly where your space went. Drill into any folder as sized
+            bubbles, find the hidden hogs, and move what you don't want to the
+            Trash. Totals always add up to your used storage.
+          </p>
+        </article>
+        <article class="card">
+          <div class="card-ic">🧹</div>
+          <h3>Clean</h3>
+          <p>
+            One-click sweep of caches &amp; system junk — dev caches, browser
+            caches, logs, crash reports, installer leftovers, .DS_Store, and the
+            Trash (including external drives). Safe items pre-selected.
+          </p>
+        </article>
+        <article class="card">
+          <div class="card-ic">📦</div>
+          <h3>Dev</h3>
+          <p>
+            Finds regenerable build &amp; dependency caches across your projects —
+            <code>node_modules</code>, Rust <code>target</code>, <code>.next</code>,
+            <code>.dart_tool</code>, venvs and more — each with its rebuild command.
+          </p>
+        </article>
+        <article class="card">
+          <div class="card-ic">🚮</div>
+          <h3>Apps</h3>
+          <p>
+            Installed apps with their real icons, duplicate detection, and clean
+            uninstall that also sweeps the app's leftover caches, preferences and
+            containers to the Trash.
+          </p>
+        </article>
+        <article class="card">
+          <div class="card-ic">⚙️</div>
+          <h3>Services</h3>
+          <p>
+            See Homebrew services, launch agents and memory-heavy background
+            processes — and stop the ones you don't need. Apple's own are shown
+            read-only and never touched.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ===== SHOWCASE ===== -->
+    <section class="showcase">
+      <div class="show-text">
+        <h2>Where did my 200&nbsp;GB go?</h2>
+        <p>
+          The disk map answers it instantly. Start at your whole drive, then drill
+          into folders rendered as bubbles sized by how much space they use. Apps
+          show their real icon; the totals reconcile to your actual used storage,
+          so there's never any "mystery space."
+        </p>
+        <p>
+          Spot something you don't need? Select it and move it to the Trash — fully
+          recoverable. Navigation is instant, and sizes stream in as you browse.
+        </p>
+      </div>
+      <div class="show-shot">
+        <img src="assets/shot-files.png" alt="ReMac disk map (Space Lens)" />
+      </div>
+    </section>
+
+    <!-- ===== PRIVACY / TRUST ===== -->
+    <section class="section" id="privacy">
+      <h2 class="section-title">Built to be trusted</h2>
+      <p class="section-sub">
+        A cleaner has deep access to your Mac — so ReMac is deliberately
+        conservative, transparent, and offline.
+      </p>
+
+      <div class="trust-grid">
+        <div class="trust-card">
+          <h3>📡 Completely offline</h3>
+          <p>
+            ReMac makes <b>no network requests</b> — no analytics, no telemetry, no
+            accounts, no auto-update phone-home. Your file names and usage never
+            leave your machine.
+          </p>
+        </div>
+        <div class="trust-card">
+          <h3>🗑️ Nothing is force-deleted</h3>
+          <p>
+            Files you remove go to the <b>Trash</b>, recoverable until you empty it.
+            Cleanup only ever empties the <i>contents</i> of known cache/temp
+            directories — never your documents, source code, or databases.
+          </p>
+        </div>
+        <div class="trust-card">
+          <h3>🛡️ Guarded by an allow-list</h3>
+          <p>
+            Every deletion is validated against a strict allow-list of safe roots.
+            Anything resolving to <code>/</code>, your home folder, or
+            <code>~/Library</code> itself is blocked. Build artifacts are only
+            flagged with their project markers present.
+          </p>
+        </div>
+        <div class="trust-card">
+          <h3>🔑 No password to free RAM</h3>
+          <p>
+            Memory is reclaimed by a tiny native helper that applies gentle memory
+            pressure — <b>no root, no sudo, no password prompt</b>. App removals use
+            Finder, which asks for auth only when macOS genuinely requires it.
+          </p>
+        </div>
+        <div class="trust-card">
+          <h3>🔍 Open source</h3>
+          <p>
+            The full source is on GitHub — the Rust backend, the UI, and the tiny
+            native helper. Read exactly what it does before you run it.
+          </p>
+        </div>
+        <div class="trust-card">
+          <h3>🍎 Full Disk Access, explained</h3>
+          <p>
+            Some leftovers (and Trash size) need Full Disk Access. ReMac shows a
+            clear banner and links you to System Settings — macOS won't let any app
+            grant itself this, and ReMac never asks for more than it needs.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== HOW IT'S BUILT ===== -->
+    <section class="section how" id="how">
+      <h2 class="section-title">Small, fast, and native</h2>
+      <div class="how-grid">
+        <div class="how-item">
+          <div class="how-num">Rust</div>
+          <p>Backend written in Rust with Tauri 2 — the UI runs in the system
+            WebView, so there's no bundled browser.</p>
+        </div>
+        <div class="how-item">
+          <div class="how-num">3.6 MB</div>
+          <p>The whole app is ~3.6 MB — a fraction of an Electron build — and lives
+            quietly in your menu bar with no Dock icon.</p>
+        </div>
+        <div class="how-item">
+          <div class="how-num">Live</div>
+          <p>RAM &amp; free-storage readout right in the menu bar, matching Finder
+            and Activity Monitor exactly.</p>
+        </div>
+        <div class="how-item">
+          <div class="how-num">Instant</div>
+          <p>Tabs prewarm in the background and folder sizes are cached, so
+            navigating feels immediate.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== DOWNLOAD ===== -->
+    <section class="download" id="download">
+      <div class="dl-card">
+        <img src="assets/icon.png" alt="ReMac" class="dl-icon" />
+        <h2>Get ReMac</h2>
+        <p>macOS 11+ · Apple Silicon · free &amp; open source</p>
+        <a
+          class="btn btn-primary btn-lg"
+          href="https://github.com/Reneuwumuhire/remac/releases/latest/download/ReMac_1.0.0_aarch64.dmg"
+        >
+          Download the .dmg
+        </a>
+        <p class="dl-note">
+          It's signed locally (not yet notarized), so on first launch right-click
+          the app → <b>Open</b> → <b>Open</b>, or run
+          <code>xattr -dr com.apple.quarantine "/Applications/ReMac.app"</code>.
+        </p>
+        <a class="dl-alt" href="https://github.com/Reneuwumuhire/remac/releases" target="_blank" rel="noopener">All releases →</a>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="section" id="faq">
+      <h2 class="section-title">FAQ</h2>
+      <div class="faq">
+        <details>
+          <summary>Is ReMac safe to use?</summary>
+          <p>
+            Yes. It only empties the contents of known cache/temp directories,
+            sends nothing online, and moves anything you remove to the Trash so it's
+            recoverable. The source is open for inspection.
+          </p>
+        </details>
+        <details>
+          <summary>Does it send any of my data anywhere?</summary>
+          <p>No. ReMac makes zero network requests — no analytics, no accounts, no
+            updates phoning home.</p>
+        </details>
+        <details>
+          <summary>Will it delete my files or projects?</summary>
+          <p>
+            Never your documents or source. Caches and build artifacts (like
+            <code>node_modules</code> or Rust <code>target</code>) are regenerable —
+            ReMac shows the command to rebuild each. Risky items are tagged
+            <i>review</i> and left unselected.
+          </p>
+        </details>
+        <details>
+          <summary>Why does freeing RAM not need my password?</summary>
+          <p>
+            A small native helper applies brief memory pressure to let macOS
+            reclaim inactive and cached pages. It needs no root, so there's no
+            password prompt.
+          </p>
+        </details>
+        <details>
+          <summary>Why is it called ReMac?</summary>
+          <p>From "Rene + Mac" — it helps you <i>re</i>claim your Mac. (It's
+            unrelated to any similarly-named app.)</p>
+        </details>
+        <details>
+          <summary>Intel Macs?</summary>
+          <p>The current build is Apple Silicon (arm64). An Intel build can be added
+            on request via the source.</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="footer">
+      <div class="foot-brand">
+        <img src="assets/favicon.png" alt="" />
+        <span class="brand-word">Re<span>Mac</span></span>
+      </div>
+      <p class="foot-by">
+        Made by <a href="https://github.com/Reneuwumuhire" target="_blank" rel="noopener">Rene&nbsp;Uwumuhire</a> ·
+        <a href="https://github.com/Reneuwumuhire/remac" target="_blank" rel="noopener">GitHub</a> ·
+        MIT&nbsp;License
+      </p>
+      <p class="foot-fine">Not affiliated with Apple. macOS is a trademark of Apple Inc.</p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

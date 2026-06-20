@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>ReMac</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="title"><span class="brand">Re<span class="brand-mac">Mac</span></span></div>
+      <button id="quit" class="icon-btn" title="Quit">✕</button>
+    </header>
+
+    <div id="fda-banner" class="fda-banner hidden">
+      <span>Some actions (empty Trash, uninstall apps) need <b>Full Disk Access</b>.</span>
+      <button id="fda-open" class="fda-btn">Grant access</button>
+    </div>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="memory">Memory</button>
+      <button class="tab" data-tab="files">Files</button>
+      <button class="tab" data-tab="clean">Clean</button>
+      <button class="tab" data-tab="dev">Dev</button>
+      <button class="tab" data-tab="apps">Apps</button>
+      <button class="tab" data-tab="services">Services</button>
+    </nav>
+
+    <!-- ===== CLEAN TAB ===== -->
+    <section class="view" id="view-clean">
+      <div class="disk">
+        <div class="disk-row">
+          <span id="disk-avail" class="disk-avail">—</span>
+          <span class="disk-sub">free of <span id="disk-total">—</span></span>
+        </div>
+        <div class="meter"><div id="meter-fill" class="meter-fill"></div></div>
+        <div id="disk-warn" class="disk-warn hidden">Storage is low — clean up to keep working.</div>
+      </div>
+      <div class="summary">
+        <div>
+          <div id="reclaimable" class="reclaimable">—</div>
+          <div class="reclaimable-sub">reclaimable in selected items</div>
+        </div>
+        <button id="rescan" class="ghost-btn" title="Rescan"><span class="reload-icon">↻</span></button>
+      </div>
+      <main id="list" class="list"><div class="loading">Scanning…</div></main>
+      <footer class="actions">
+        <label class="select-all"><input type="checkbox" id="toggle-all" /> Select all safe</label>
+        <button id="clean" class="primary-btn" disabled>Clean</button>
+      </footer>
+    </section>
+
+    <!-- ===== MEMORY TAB ===== -->
+    <section class="view active" id="view-memory">
+      <div class="mem-hero">
+        <div id="mem-ring" class="mem-ring">
+          <div class="mem-ring-center">
+            <div id="mem-avail" class="mem-avail">—</div>
+            <div class="mem-avail-sub">GB available</div>
+          </div>
+        </div>
+        <div class="mem-legend" id="mem-legend"></div>
+      </div>
+      <div class="mem-cards">
+        <div class="mem-card">
+          <div class="mem-card-k">Pressure</div>
+          <div class="mem-card-v"><span id="mem-pressure-dot" class="press-dot"></span><span id="mem-pressure-val">—</span></div>
+          <div class="mem-card-sub" id="mem-pressure-sub">—</div>
+        </div>
+        <div class="mem-card">
+          <div class="mem-card-k">Swap used</div>
+          <div class="mem-card-v"><span id="mem-swap-val">—</span></div>
+          <div class="mem-card-sub" id="mem-total">of — RAM</div>
+        </div>
+      </div>
+      <div class="mb-row">
+        <span class="mb-label">Show in menu bar</span>
+        <label class="mb-toggle"><input type="checkbox" id="mb-ram" /> RAM</label>
+        <label class="mb-toggle"><input type="checkbox" id="mb-disk" /> Storage</label>
+      </div>
+      <div class="mb-row">
+        <label class="mb-toggle"><input type="checkbox" id="autofree-toggle" /> Auto-free when RAM below</label>
+        <input type="number" id="autofree-threshold" class="thresh-input" min="0.5" step="0.5" />
+        <span class="mb-label">GB</span>
+      </div>
+      <div class="group-head">Top consumers</div>
+      <main id="mem-list" class="list"><div class="loading">Reading memory…</div></main>
+      <footer class="actions login-row">
+        <label class="select-all"><input type="checkbox" id="login-toggle" /> Start at login</label>
+        <div class="mem-foot-actions">
+          <button id="mem-rescan" class="ghost-btn" title="Refresh"><span class="reload-icon">↻</span></button>
+          <button id="mem-free" class="primary-btn">Free Up RAM</button>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ===== FILES TAB (disk map / Space Lens) ===== -->
+    <section class="view" id="view-files">
+      <div class="files-head">
+        <div id="files-crumbs" class="crumbs"></div>
+        <button id="files-rescan" class="ghost-btn" title="Rescan"><span class="reload-icon">↻</span></button>
+      </div>
+      <div id="files-bubbles" class="bubbles"><div class="loading">Mapping your disk…</div></div>
+      <main id="files-list" class="list files-list"></main>
+      <footer class="files-bar">
+        <label class="files-all" title="Select all removable items"><input type="checkbox" id="files-all" /></label>
+        <div class="files-vol">
+          <div id="files-vol-main" class="files-vol-main">—</div>
+          <div id="files-vol-sub" class="files-vol-sub">scanning…</div>
+        </div>
+        <button id="files-trash" class="primary-btn danger" disabled>Move to Trash</button>
+      </footer>
+    </section>
+
+    <!-- ===== DEV TAB ===== -->
+    <section class="view" id="view-dev">
+      <div class="view-head">
+        <div><div id="dev-total" class="big-num">—</div><div class="sub">in build &amp; dependency caches</div></div>
+        <button id="dev-rescan" class="ghost-btn" title="Rescan"><span class="reload-icon">↻</span></button>
+      </div>
+      <main id="dev-list" class="list"><div class="loading">Scan for build &amp; dependency caches…</div></main>
+      <footer class="actions">
+        <label class="select-all"><input type="checkbox" id="dev-all" /> Select all</label>
+        <button id="dev-delete" class="primary-btn danger" disabled>Delete</button>
+      </footer>
+    </section>
+
+    <!-- ===== APPS TAB ===== -->
+    <section class="view" id="view-apps">
+      <div class="view-head">
+        <div><div id="apps-count" class="big-num">—</div><div class="sub" id="apps-sub">installed apps</div></div>
+        <button id="apps-rescan" class="ghost-btn" title="Rescan"><span class="reload-icon">↻</span></button>
+      </div>
+      <main id="apps-list" class="list"><div class="loading">Loading apps…</div></main>
+    </section>
+
+    <!-- ===== SERVICES TAB ===== -->
+    <section class="view" id="view-services">
+      <div class="view-head">
+        <div><div class="big-num">Background</div><div class="sub">services &amp; processes</div></div>
+        <button id="svc-rescan" class="ghost-btn" title="Rescan"><span class="reload-icon">↻</span></button>
+      </div>
+      <main id="svc-list" class="list"><div class="loading">Loading…</div></main>
+    </section>
+
+    <!-- Uninstall confirmation modal -->
+    <div id="modal" class="modal hidden">
+      <div class="modal-card">
+        <div id="modal-title" class="modal-title"></div>
+        <div id="modal-body" class="modal-body"></div>
+        <div class="modal-actions">
+          <button id="modal-cancel" class="ghost-btn wide">Cancel</button>
+          <button id="modal-confirm" class="primary-btn danger">Move to Trash</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="sweeper-shim.js"></script>
+    <script src="renderer.js"></script>
+  </body>
+</html>
