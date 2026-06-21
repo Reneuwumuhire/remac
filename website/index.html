@@ -306,9 +306,12 @@
         </p>
         <p class="dl-count" id="dl-count" hidden></p>
         <p class="dl-note">
-          It's signed locally (not yet notarized), so on first launch right-click
-          the app → <b>Open</b> → <b>Open</b>, or run
+          <b>First launch:</b> drag ReMac to Applications, then <b>right-click the
+          app → Open → Open</b> (it's signed locally, not yet notarized, so macOS
+          asks once). Prefer the terminal? Run
           <code>xattr -dr com.apple.quarantine "/Applications/ReMac.app"</code>.
+          ReMac lives in your menu bar — there's no Dock icon. To quit, click the
+          menu-bar item and choose <b>Quit ReMac</b> (or right-click it).
         </p>
         <a class="dl-alt" href="https://github.com/Reneuwumuhire/remac/releases" target="_blank" rel="noopener">All releases →</a>
       </div>
@@ -330,6 +333,24 @@
           <summary>Does it send any of my data anywhere?</summary>
           <p>No. ReMac makes zero network requests — no analytics, no accounts, no
             updates phoning home.</p>
+        </details>
+        <details>
+          <summary>How do I quit ReMac?</summary>
+          <p>
+            ReMac runs in the menu bar with no Dock icon. Click its menu-bar item
+            and choose <b>Quit ReMac</b> (also available on right-click), or use the
+            <b>✕</b> in the top-right of the window.
+          </p>
+        </details>
+        <details>
+          <summary>Why does macOS ask to access my folders?</summary>
+          <p>
+            Only when you open <b>Files</b>, <b>Dev</b> or <b>Clean</b> — those scan
+            your Documents/Desktop/Downloads, so macOS asks permission the first
+            time (your choice is remembered). ReMac never scans them at launch.
+            Granting <b>Full Disk Access</b> once skips the per-folder prompts
+            entirely.
+          </p>
         </details>
         <details>
           <summary>Will it delete my files or projects?</summary>

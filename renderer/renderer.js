@@ -64,17 +64,18 @@ function activeTabName() {
   return t ? t.dataset.tab : 'memory';
 }
 
-// Prewarm the other tabs in the background so the FIRST click on each is
-// instant (no loading spinner). Staggered + gentle so it never spikes the disk
-// at launch; runs once, and the webview stays alive when the popover hides, so
-// tabs stay warm for the app's lifetime. Skips anything you've already opened.
+// Prewarm SOME tabs in the background so their first click is instant. We only
+// prewarm tabs that read non-private locations (Apps → /Applications, Services →
+// launchctl/ps). Files, Dev and Clean traverse Documents/Desktop/Downloads,
+// which makes macOS show a file-access prompt — so we DON'T scan those until you
+// actually open the tab, to avoid a barrage of permission dialogs at launch.
+// Runs once; the webview stays alive when the popover hides, so tabs stay warm.
 let prewarmed = false;
 function prewarmTabs() {
   if (prewarmed) return;
   prewarmed = true;
-  // Cheapest → heaviest, so the quick tabs are ready almost immediately.
-  const order = ['clean', 'services', 'apps', 'files', 'dev'];
-  let delay = 600;
+  const order = ['apps', 'services'];
+  let delay = 700;
   for (const name of order) {
     setTimeout(() => {
       if (loaded[name]) return; // user already opened it

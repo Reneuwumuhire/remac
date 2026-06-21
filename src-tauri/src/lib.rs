@@ -21,6 +21,7 @@ use settings::{Settings, SettingsPatch};
 use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
+use tauri::menu::{MenuBuilder, MenuItemBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, State};
 use tauri_plugin_autostart::ManagerExt;
@@ -470,12 +471,25 @@ pub fn run() {
                     .unwrap_or_else(|_| PathBuf::from("icons/trayTemplate.png")),
             )
             .ok();
+            // Right-click menu with Open and Quit (standard menubar pattern).
+            let open_item = MenuItemBuilder::with_id("open", "Open ReMac").build(app)?;
+            let quit_item = MenuItemBuilder::with_id("quit", "Quit ReMac").build(app)?;
+            let tray_menu = MenuBuilder::new(app).items(&[&open_item, &quit_item]).build()?;
+
             let mut builder = TrayIconBuilder::with_id("main").icon_as_template(true);
             if let Some(img) = icon {
                 builder = builder.icon(img);
             }
             builder
                 .tooltip("ReMac — reclaim disk & RAM")
+                .menu(&tray_menu)
+                // Left-click toggles the popover; the menu opens on right-click.
+                .show_menu_on_left_click(false)
+                .on_menu_event(|app, event| match event.id().as_ref() {
+                    "open" => show_window(app),
+                    "quit" => app.exit(0),
+                    _ => {}
+                })
                 .on_tray_icon_event(|tray, event| {
                     let app = tray.app_handle();
                     if let TrayIconEvent::Click { button, button_state, rect, .. } = event {
@@ -489,8 +503,6 @@ pub fn run() {
                         *app.state::<AppState>().tray_rect.lock().unwrap() =
                             Some((pos.x, pos.y, size.width, size.height));
                         if button == MouseButton::Left && button_state == MouseButtonState::Up {
-                            toggle_window(app);
-                        } else if button == MouseButton::Right && button_state == MouseButtonState::Up {
                             toggle_window(app);
                         }
                     }
@@ -531,9 +543,12 @@ pub fn run() {
         .build(tauri::generate_context!())
         .expect("error while running ReMac")
         .run(|_app, event| {
-            if let tauri::RunEvent::ExitRequested { api, .. } = event {
-                // Keep running in the menubar when the window closes.
-                api.prevent_exit();
+            if let tauri::RunEvent::ExitRequested { code, api, .. } = event {
+                // Keep running in the menubar when the WINDOW closes (code = None),
+                // but allow an explicit Quit (app.exit(0) sets code = Some(_)).
+                if code.is_none() {
+                    api.prevent_exit();
+                }
             }
         });
 }
