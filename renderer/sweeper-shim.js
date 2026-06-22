@@ -45,6 +45,7 @@
     access: {
       check: () => invoke('access_check'),
       open: () => invoke('access_open'),
+      relaunch: () => invoke('relaunch_app'),
     },
     // Memory (RAM)
     memory: {

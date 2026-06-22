@@ -396,6 +396,15 @@ fn quit_app(app: AppHandle) {
     app.exit(0);
 }
 
+// Full Disk Access is granted to the app's signing identity but only takes
+// effect for a freshly-launched process — a running app keeps its old TCC
+// decision until relaunch. So after the user grants access we restart here to
+// pick it up (which clears the banner).
+#[tauri::command]
+fn relaunch_app(app: AppHandle) {
+    app.restart();
+}
+
 #[tauri::command]
 fn open_external(url: String) {
     let _ = std::process::Command::new("open").arg(url).spawn();
@@ -413,8 +422,8 @@ pub fn run() {
             scan, clean, disk, dev_scan, dev_delete, apps_list, apps_leftovers,
             apps_uninstall, services_list, services_stop, access_check, access_open,
             memory_stats, memory_consumers, memory_free, memory_quit, settings_get,
-            settings_set, login_get, login_set, hide_window, quit_app, open_external,
-            disk_list, trash_items, app_icon
+            settings_set, login_get, login_set, hide_window, quit_app, relaunch_app,
+            open_external, disk_list, trash_items, app_icon
         ])
         .setup(|app| {
             let handle = app.handle().clone();

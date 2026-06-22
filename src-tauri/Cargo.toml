@@ -1,6 +1,6 @@
 [package]
 name = "remac"
-version = "1.0.1"
+version = "1.0.2"
 description = "ReMac — reclaim your Mac's disk space and RAM."
 authors = ["rene"]
 edition = "2021"

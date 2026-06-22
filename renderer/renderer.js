@@ -90,11 +90,18 @@ function prewarmTabs() {
 async function checkFDA() {
   const ok = await window.sweeper.access.check();
   $('fda-banner').classList.toggle('hidden', ok);
+  return ok;
 }
 $('fda-open').addEventListener('click', () => {
   window.sweeper.access.open();
-  toast('Add "ReMac" in the list, then reopen the app.', false);
+  // A Full Disk Access grant doesn't reach an already-running process, so the
+  // banner can't clear on its own — flip to a relaunch prompt instead.
+  $('fda-text').innerHTML = 'Enable <b>ReMac</b> in the list, then relaunch to apply.';
+  $('fda-open').classList.add('hidden');
+  $('fda-relaunch').classList.remove('hidden');
+  toast('Turn on "ReMac" in the list, then click Relaunch.', false);
 });
+$('fda-relaunch').addEventListener('click', () => window.sweeper.access.relaunch());
 
 // ================= CLEAN TAB =================
 let targets = [];

@@ -4,5 +4,13 @@
 <dict>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>ReMac scans your Desktop to find large and stray files you can clean up.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>ReMac scans your Documents folder to find large and stray files you can clean up.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>ReMac scans your Downloads folder to find old installers and large files you can clean up.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>ReMac reports free space on connected drives so you can reclaim storage.</string>
 </dict>
 </plist>
