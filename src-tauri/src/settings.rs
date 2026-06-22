@@ -4,11 +4,12 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
 #[derive(Serialize, Deserialize, Clone)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", default)]
 pub struct Settings {
     pub menubar_ram: bool,
     pub menubar_disk: bool,
     pub auto_free_ram: bool,
+    #[serde(rename = "ramThresholdGB")]
     pub ram_threshold_gb: f64,
 }
 
@@ -30,6 +31,7 @@ pub struct SettingsPatch {
     pub menubar_ram: Option<bool>,
     pub menubar_disk: Option<bool>,
     pub auto_free_ram: Option<bool>,
+    #[serde(rename = "ramThresholdGB")]
     pub ram_threshold_gb: Option<f64>,
 }
 
