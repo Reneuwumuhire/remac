@@ -381,4 +381,124 @@ body {
 /* Slim translucent scrollbars */
 .list::-webkit-scrollbar, .files-list::-webkit-scrollbar { width: 8px; }
 .list::-webkit-scrollbar-thumb, .files-list::-webkit-scrollbar-thumb {
-  background: rgba(255,255,255,0.16); border-radius: 8px; }
+  background: var(--scroll-thumb); border-radius: 8px; }
+
+/* ===================================================================== */
+/* Adaptive appearance — follow the macOS system theme (light & dark),   */
+/* Control Center–style translucent panels. This block is last so its    */
+/* variables and surface rules win over the fixed-dark blocks above. The  */
+/* native window uses the adaptive `popover` vibrancy material, so these  */
+/* overlays stay subtle and let the system material show through.         */
+/* ===================================================================== */
+
+/* Light appearance (default). Keeps the warm REMAC accent identity but on
+   bright, Control-Center-style surfaces with dark text. */
+:root {
+  color-scheme: light dark;
+  --fg: #1f1d1b;
+  --fg-strong: #050505;        /* was hardcoded #fff in the dark theme */
+  --fg-dim: #6c6862;
+  --accent: #e23a16;           /* slightly deeper so it reads on light */
+  --accent-2: #c97a00;         /* amber darkened for contrast on light */
+  --good: #1f9d57;
+  --warn: #c97a00;
+  --danger: #d83a2b;
+  --row: rgba(0, 0, 0, 0.05);
+  --row-hover: rgba(0, 0, 0, 0.09);
+  --line: rgba(0, 0, 0, 0.10);
+  --card: rgba(255, 255, 255, 0.50);
+  --card-solid: rgba(250, 249, 247, 0.90);
+  --c-app: #d99000;
+  --c-wired: #e8612a;
+  --c-comp: #2f6fe0;
+  --c-free: rgba(0, 0, 0, 0.10);
+  --bg-grad: linear-gradient(170deg, rgba(255, 255, 255, 0.34), rgba(244, 242, 239, 0.14));
+  --scroll-thumb: rgba(0, 0, 0, 0.20);
+}
+
+/* Dark appearance — the warm "Liquid Glass" palette, now toggled by the
+   system setting instead of being forced on. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fg: #f3efe9;
+    --fg-strong: #ffffff;
+    --fg-dim: #a7a199;
+    --accent: #f4421e;
+    --accent-2: #fcd088;
+    --good: #46d07c;
+    --warn: #ffb84d;
+    --danger: #ff5a4a;
+    --row: rgba(255, 255, 255, 0.05);
+    --row-hover: rgba(255, 255, 255, 0.11);
+    --line: rgba(255, 255, 255, 0.08);
+    --card: rgba(255, 255, 255, 0.055);
+    --card-solid: rgba(28, 24, 22, 0.82);
+    --c-app: #fcd088;
+    --c-wired: #f4783e;
+    --c-comp: #7aa2ff;
+    --c-free: rgba(255, 255, 255, 0.12);
+    --bg-grad: linear-gradient(170deg, rgba(30, 26, 24, 0.16), rgba(16, 14, 13, 0.30));
+    --scroll-thumb: rgba(255, 255, 255, 0.16);
+  }
+}
+
+/* Surface rules that were previously hardcoded with white-alpha or #fff —
+   re-pointed at the theme variables so they invert correctly in light mode. */
+body { background: var(--bg-grad); color: var(--fg); }
+.mem-avail, .mem-card-v, .disk-avail, .big-num, .files-vol-main,
+.files-vol-main, .crumb.active { color: var(--fg-strong); }
+.icon-btn { background: var(--row); color: var(--fg-dim); }
+.icon-btn:hover { background: var(--row-hover); color: var(--fg); }
+.tab { background: var(--row); color: var(--fg-dim); }
+.tab:hover { background: var(--row-hover); color: var(--fg); }
+.mem-hero { background: var(--card); border-color: var(--line); }
+.mem-ring::after { background: var(--card-solid); }
+.mem-card { background: var(--card); border-color: var(--line); }
+.app-icon { background: var(--row); }
+.ghost-btn { background: var(--row); color: var(--fg-dim); }
+.ghost-btn:hover { background: var(--row-hover); color: var(--fg); }
+.bubbles { border-color: var(--line); }
+.badge.kind { background: var(--row-hover); color: var(--fg); }
+.modal-card { background: var(--card-solid); border-color: var(--line); }
+
+/* Seven tabs now — shrink slightly so they fit on one row without wrapping. */
+.tabs { gap: 3px; }
+.tab { font-size: 10.5px; padding: 6px 1px; white-space: nowrap; }
+
+/* ===== Network tab ===== */
+.net-speed {
+  display: flex; flex-direction: column; gap: 10px;
+  margin: 10px 12px 4px; padding: 14px 16px; border-radius: 18px;
+  background: var(--card); border: 1px solid var(--line);
+  backdrop-filter: blur(12px) saturate(1.1);
+}
+.net-gauges { display: flex; gap: 10px; }
+.net-gauge { flex: 1; text-align: center; }
+.net-gauge-v { font-size: 21px; font-weight: 700; letter-spacing: -0.5px; line-height: 1;
+  color: var(--fg-strong); font-variant-numeric: tabular-nums; }
+.net-gauge-k { font-size: 9px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: 0.4px; margin-top: 4px; }
+.net-speed .primary-btn { width: 100%; }
+.net-bar { height: 4px; border-radius: 2px; background: var(--row); overflow: hidden; margin: 5px 0 3px; }
+.net-bar-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, var(--c-comp), var(--accent)); }
+
+/* Speed-test "analysing" animation — only visible while .testing is set. */
+.net-scan { height: 3px; border-radius: 2px; background: var(--row); position: relative;
+  overflow: hidden; opacity: 0; transition: opacity 0.2s; }
+.net-speed.testing .net-scan { opacity: 1; }
+.net-scan::after {
+  content: ""; position: absolute; top: 0; left: 0; height: 100%; width: 35%; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-2), transparent);
+  animation: netscan 1.05s ease-in-out infinite;
+}
+@keyframes netscan { 0% { transform: translateX(-120%); } 100% { transform: translateX(400%); } }
+
+/* Only the gauge being measured right now pulses; button gets a sweeping shimmer. */
+.net-gauge-v.measuring { color: var(--accent-2); letter-spacing: 1px; animation: netpulse 0.9s ease-in-out infinite; }
+@keyframes netpulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.net-speed.testing .primary-btn { position: relative; overflow: hidden; }
+.net-speed.testing .primary-btn::after {
+  content: ""; position: absolute; inset: 0; transform: translateX(-100%);
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.28), transparent 70%);
+  animation: netshimmer 1.2s linear infinite;
+}
+@keyframes netshimmer { 100% { transform: translateX(100%); } }

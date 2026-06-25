@@ -23,6 +23,7 @@
       <button class="tab" data-tab="clean">Clean</button>
       <button class="tab" data-tab="dev">Dev</button>
       <button class="tab" data-tab="apps">Apps</button>
+      <button class="tab" data-tab="net">Net</button>
       <button class="tab" data-tab="services">Services</button>
     </nav>
 
@@ -132,6 +133,24 @@
         <button id="apps-rescan" class="ghost-btn" title="Rescan"><span class="reload-icon">↻</span></button>
       </div>
       <main id="apps-list" class="list"><div class="loading">Loading apps…</div></main>
+    </section>
+
+    <!-- ===== NETWORK TAB ===== -->
+    <section class="view" id="view-net">
+      <div class="net-speed" id="net-speed">
+        <div class="net-gauges">
+          <div class="net-gauge"><div class="net-gauge-v" id="net-down">—</div><div class="net-gauge-k">↓ Mbps down</div></div>
+          <div class="net-gauge"><div class="net-gauge-v" id="net-up">—</div><div class="net-gauge-k">↑ Mbps up</div></div>
+          <div class="net-gauge"><div class="net-gauge-v" id="net-rtt">—</div><div class="net-gauge-k">ms latency</div></div>
+        </div>
+        <div class="net-scan"></div>
+        <button id="net-speedtest" class="primary-btn">Run speed test</button>
+      </div>
+      <div class="view-head">
+        <div><div class="big-num">Network use</div><div class="sub" id="net-sub">data per app this session</div></div>
+        <button id="net-rescan" class="ghost-btn" title="Refresh"><span class="reload-icon">↻</span></button>
+      </div>
+      <main id="net-list" class="list"><div class="loading">Reading network activity…</div></main>
     </section>
 
     <!-- ===== SERVICES TAB ===== -->

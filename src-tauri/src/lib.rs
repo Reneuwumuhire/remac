@@ -10,6 +10,7 @@ mod devscan;
 mod diskmap;
 mod junk;
 mod memory;
+mod network;
 mod services;
 mod settings;
 mod util;
@@ -19,6 +20,7 @@ use memory::MemStats;
 use serde::Serialize;
 use settings::{Settings, SettingsPatch};
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::menu::{MenuBuilder, MenuItemBuilder};
@@ -35,6 +37,10 @@ pub struct AppState {
     last_disk: Mutex<Option<DiskInfo>>,
     last_auto_free: Mutex<u64>,
     tray_rect: Mutex<Option<(f64, f64, f64, f64)>>, // x, y, w, h (physical)
+    // Set while a Finder-driven uninstall is in flight. macOS pops an auth/confirm
+    // dialog that steals focus; without this guard the focus-loss handler would
+    // hide our window mid-operation and the app would look like it had quit.
+    suppress_hide: AtomicBool,
     // Disk-map sizing: cached folder sizes + a persistent worker pool (LIFO job
     // stack, condvar, in-flight guard) so each folder is sized at most once and
     // results are reused — no recalculation when navigating back.
@@ -280,19 +286,64 @@ fn app_icon(path: String) -> String {
     diskmap::app_icon(&path)
 }
 
+// Listing apps recursively sizes every bundle (a heavy fs walk), so run it off
+// the main thread to keep the popover responsive.
 #[tauri::command]
-fn apps_list() -> apps::AppsList {
-    apps::list()
+async fn apps_list() -> apps::AppsList {
+    tauri::async_runtime::spawn_blocking(apps::list)
+        .await
+        .unwrap_or_else(|_| apps::AppsList { apps: Vec::new(), duplicates: Vec::new() })
 }
 
 #[tauri::command]
-fn apps_leftovers(app: apps::AppRef) -> apps::Leftovers {
-    apps::leftovers(&app)
+async fn apps_leftovers(app: apps::AppRef) -> apps::Leftovers {
+    tauri::async_runtime::spawn_blocking(move || apps::leftovers(&app))
+        .await
+        .unwrap_or_else(|_| apps::Leftovers { items: Vec::new(), total: 0 })
 }
 
+// Uninstall shells out to Finder via osascript, which blocks until the trash
+// operation (and any auth prompt) completes. Run it on the blocking pool so the
+// UI thread stays live, and hold `suppress_hide` so Finder's prompt stealing
+// focus doesn't make our window disappear mid-uninstall.
 #[tauri::command]
-fn apps_uninstall(app: apps::AppRef, leftover_paths: Vec<String>) -> apps::UninstallResult {
-    apps::uninstall(&app, &leftover_paths)
+async fn apps_uninstall(
+    handle: AppHandle,
+    app: apps::AppRef,
+    leftover_paths: Vec<String>,
+) -> apps::UninstallResult {
+    handle.state::<AppState>().suppress_hide.store(true, Ordering::SeqCst);
+    let result = tauri::async_runtime::spawn_blocking(move || apps::uninstall(&app, &leftover_paths))
+        .await
+        .unwrap_or_else(|e| apps::UninstallResult {
+            ok: false,
+            trashed: None,
+            error: Some(format!("Uninstall task failed: {e}")),
+        });
+    handle.state::<AppState>().suppress_hide.store(false, Ordering::SeqCst);
+    result
+}
+
+// Network usage shells out to `nettop` (a ~1s sample); run it off-thread.
+#[tauri::command]
+async fn net_usage() -> network::NetUsage {
+    tauri::async_runtime::spawn_blocking(network::usage)
+        .await
+        .unwrap_or_else(|_| network::NetUsage { apps: Vec::new(), total_rx: 0, total_tx: 0 })
+}
+
+// Each speed-test phase runs ~10s, so it must not block the UI thread.
+#[tauri::command]
+async fn net_speedtest(phase: String) -> network::SpeedResult {
+    tauri::async_runtime::spawn_blocking(move || network::speedtest(&phase))
+        .await
+        .unwrap_or_else(|_| network::SpeedResult {
+            ok: false,
+            down_mbps: 0.0,
+            up_mbps: 0.0,
+            rtt_ms: 0.0,
+            error: Some("Speed test task failed".into()),
+        })
 }
 
 #[tauri::command]
@@ -420,7 +471,8 @@ pub fn run() {
         ))
         .invoke_handler(tauri::generate_handler![
             scan, clean, disk, dev_scan, dev_delete, apps_list, apps_leftovers,
-            apps_uninstall, services_list, services_stop, access_check, access_open,
+            apps_uninstall, net_usage, net_speedtest, services_list, services_stop,
+            access_check, access_open,
             memory_stats, memory_consumers, memory_free, memory_quit, settings_get,
             settings_set, login_get, login_set, hide_window, quit_app, relaunch_app,
             open_external, disk_list, trash_items, app_icon
@@ -445,6 +497,7 @@ pub fn run() {
                 last_disk: Mutex::new(None),
                 last_auto_free: Mutex::new(0),
                 tray_rect: Mutex::new(None),
+                suppress_hide: AtomicBool::new(false),
                 dir_cache: std::sync::Arc::new(Mutex::new(std::collections::HashMap::new())),
                 size_jobs: std::sync::Arc::new(Mutex::new(Vec::new())),
                 size_cv: std::sync::Arc::new(std::sync::Condvar::new()),
@@ -528,6 +581,10 @@ pub fn run() {
                         return;
                     }
                     if let tauri::WindowEvent::Focused(false) = ev {
+                        // Don't hide while an uninstall's Finder prompt has focus.
+                        if h.state::<AppState>().suppress_hide.load(Ordering::SeqCst) {
+                            return;
+                        }
                         if let Some(w) = h.get_webview_window("main") {
                             let _ = w.hide();
                         }

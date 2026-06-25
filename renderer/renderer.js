@@ -32,13 +32,14 @@ function toast(msg, ok = true) {
 }
 
 // ---------- Tabs ----------
-const loaded = { clean: false, memory: false, files: false, dev: false, apps: false, services: false };
+const loaded = { clean: false, memory: false, files: false, dev: false, apps: false, net: false, services: false };
 function loadTab(name) {
   if (name === 'memory') loadMemory();
   else if (name === 'files') loadFiles();
   else if (name === 'clean') scanClean();
   else if (name === 'dev') loadDev();
   else if (name === 'apps') loadApps();
+  else if (name === 'net') loadNet();
   else if (name === 'services') loadServices();
 }
 // Cache the tab/view nodes so switching is a pure class flip — no DOM queries.
@@ -520,6 +521,115 @@ async function confirmUninstall(a) {
 }
 
 $('apps-rescan').addEventListener('click', loadApps);
+
+// ================= NETWORK TAB =================
+async function loadNet() {
+  $('net-rescan').classList.add('spin');
+  $('net-list').innerHTML = '<div class="loading">Reading network activity…</div>';
+  const { apps, totalRx, totalTx } = await window.sweeper.net.usage();
+  $('net-sub').textContent = `↓ ${fmt(totalRx)} in · ↑ ${fmt(totalTx)} out · totals since each app launched`;
+  const el = $('net-list');
+  if (!apps.length) {
+    el.innerHTML = '<div class="loading">No network activity detected.</div>';
+    $('net-rescan').classList.remove('spin');
+    return;
+  }
+  const max = Math.max(...apps.map((a) => a.rx + a.tx), 1);
+  el.innerHTML = '';
+  for (const a of apps) {
+    const total = a.rx + a.tx;
+    const pct = Math.max(2, (total / max) * 100);
+    const row = document.createElement('div');
+    row.className = 'item net-item';
+    row.innerHTML = `
+      <div class="app-icon">${esc(a.name.charAt(0).toUpperCase())}</div>
+      <div class="item-body">
+        <div class="item-label">${esc(a.name)}</div>
+        <div class="net-bar"><div class="net-bar-fill" style="width:${pct}%"></div></div>
+        <div class="item-desc">↓ ${fmt(a.rx)} · ↑ ${fmt(a.tx)}</div>
+      </div>
+      <div class="item-size big">${fmt(total)}</div>`;
+    el.appendChild(row);
+  }
+  $('net-rescan').classList.remove('spin');
+}
+
+let speedtestRunning = false;
+
+// Mark a gauge as actively measuring — it shows pulsing dots, no fake numbers.
+function setMeasuring(ids, on) {
+  for (const id of ids) {
+    const el = $(id);
+    el.classList.toggle('measuring', on);
+    if (on) el.textContent = '•••';
+  }
+}
+
+// Ease a gauge from 0 to its real measured value so the result lands with a
+// flourish (the only animated number is the true one).
+function countUp(el, to, decimals) {
+  const dur = 700;
+  const start = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - p, 3);
+    el.textContent = (to * eased).toFixed(decimals);
+    if (p < 1) requestAnimationFrame(step);
+    else el.textContent = to.toFixed(decimals);
+  };
+  requestAnimationFrame(step);
+}
+
+function endSpeedtest() {
+  setMeasuring(['net-down', 'net-up', 'net-rtt'], false);
+  $('net-speed').classList.remove('testing');
+  const btn = $('net-speedtest');
+  btn.disabled = false;
+  btn.textContent = 'Run speed test';
+  speedtestRunning = false;
+}
+
+// FAST.com-style: measure download (+ latency) first, reveal it, then upload.
+// Only real measured values are ever shown.
+async function runSpeedtest() {
+  if (speedtestRunning) return;
+  speedtestRunning = true;
+  const btn = $('net-speedtest');
+  const panel = $('net-speed');
+  btn.disabled = true;
+  panel.classList.add('testing');
+
+  // Phase 1 — download + latency.
+  btn.textContent = 'Measuring download…';
+  $('net-up').textContent = '—';
+  setMeasuring(['net-down', 'net-rtt'], true);
+  const d = await window.sweeper.net.speedtest('download');
+  if (!d.ok) {
+    $('net-down').textContent = $('net-rtt').textContent = '—';
+    toast(d.error || 'Download test failed.', false);
+    endSpeedtest();
+    return;
+  }
+  setMeasuring(['net-down', 'net-rtt'], false);
+  countUp($('net-down'), d.downMbps, 1);
+  countUp($('net-rtt'), Math.round(d.rttMs), 0);
+
+  // Phase 2 — upload.
+  btn.textContent = 'Measuring upload…';
+  setMeasuring(['net-up'], true);
+  const u = await window.sweeper.net.speedtest('upload');
+  setMeasuring(['net-up'], false);
+  if (u.ok) {
+    countUp($('net-up'), u.upMbps, 1);
+    toast(`↓ ${d.downMbps.toFixed(0)} · ↑ ${u.upMbps.toFixed(0)} Mbps · ${Math.round(d.rttMs)} ms`);
+  } else {
+    $('net-up').textContent = '—';
+    toast(u.error || 'Upload test failed.', false);
+  }
+  endSpeedtest();
+}
+$('net-rescan').addEventListener('click', loadNet);
+$('net-speedtest').addEventListener('click', runSpeedtest);
 
 // ================= SERVICES TAB =================
 async function loadServices() {

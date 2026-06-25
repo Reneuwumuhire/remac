@@ -36,6 +36,11 @@
       onDirSize: (cb) => listen('dir-size', (e) => cb(e.payload)),
     },
     icon: (path) => invoke('app_icon', { path }),
+    // Network usage + speed test
+    net: {
+      usage: () => invoke('net_usage'),
+      speedtest: (phase) => invoke('net_speedtest', { phase }),
+    },
     // Background services
     services: {
       list: () => invoke('services_list'),
